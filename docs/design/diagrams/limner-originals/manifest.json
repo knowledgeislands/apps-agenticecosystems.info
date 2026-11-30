@@ -1,0 +1,74 @@
+{
+  "title": "Agentic Ecosystems diagram sources",
+  "homed": "2026-11-30",
+  "maker": "actor:limner",
+  "standing": "retained earlier work",
+  "archive": "sources.zip",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4869,
+      "sha256": "78de7799d7015519a447c862890fba145b3445e20fe74261ffdf37ffd0a85837"
+    },
+    {
+      "path": "sources.md",
+      "bytes": 5255,
+      "sha256": "5b733ff5f439a93bb906d0a6ba578d2451b5d1fdfbca6b073ca34edb398bd388"
+    },
+    {
+      "path": "src/build.ts",
+      "bytes": 746,
+      "sha256": "c2e1aadcf9d7dac1fc04d8fa6c0c43558646efd6f45ba13856a437331099c9a0"
+    },
+    {
+      "path": "src/contrast.ts",
+      "bytes": 1215,
+      "sha256": "876c4afdcc42e6fb03dd138570615ee65c09227d1bf24afbb8395231a4bd00c8"
+    },
+    {
+      "path": "src/crosswalk.ts",
+      "bytes": 4183,
+      "sha256": "8084219dec57666e4cccbf40c67eef5ac2c5cd8ecad0bc99241afcb17ec1f91f"
+    },
+    {
+      "path": "src/draw.ts",
+      "bytes": 1137,
+      "sha256": "521bacc5961a6164f5d8d26e36ebca48dac3c1823c5120701ffa743019ede1ae"
+    },
+    {
+      "path": "src/ecosystem-map.ts",
+      "bytes": 6023,
+      "sha256": "270d92de4684c745b8f8be70e03991484ede6a8671a4016600f8c5b0bb6ac197"
+    },
+    {
+      "path": "src/layers-stack.ts",
+      "bytes": 3199,
+      "sha256": "512c3c31ec04a61804c7e280d2aff67fd035b6f3a0dd042c52edfd569eb666e1"
+    },
+    {
+      "path": "src/lib.ts",
+      "bytes": 5542,
+      "sha256": "70cfecff5977b657adbccdf48a22580202233ef07cd3ffbb5e65ea31d1b2ef1e"
+    },
+    {
+      "path": "src/names-senses.ts",
+      "bytes": 2209,
+      "sha256": "8b1411753f788deaec6d44f65322cd625f9c9b125ae1434f7775d3ca55218a1d"
+    },
+    {
+      "path": "src/product-card-anatomy.ts",
+      "bytes": 4810,
+      "sha256": "d54d0db970f02c0eb2d261762316e7863cbd0acaf6d4a07447869d18a4ba7ad7"
+    },
+    {
+      "path": "src/protocols.ts",
+      "bytes": 2708,
+      "sha256": "8fa310eab8c11b6ab370acf95388e9d856cef79acf633cee0657c4f2e51dae44"
+    },
+    {
+      "path": "src/roles.ts",
+      "bytes": 4640,
+      "sha256": "3314fabab611e757e910aef66a50a516ebb27c9e9083f7e20bde83a04e7f063c"
+    }
+  ]
+}
