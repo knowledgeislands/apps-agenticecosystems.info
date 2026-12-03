@@ -1,9 +1,10 @@
 ---
-ki-areas: { SITE: 0 }
+ki-areas: { SITE: 1 }
+ki-work: ki.summit
 ---
 
 # Roadmap issue ledger
 
 This ledger reserves fixed issuing-area namespaces. Allocate the next work item in its area as one greater than that area's high-water mark; never lower a value or reuse an issued number after a record is pruned. Reserve a number by committing this ledger's advance on its own before writing the record. Areas are not mutable themes or groups.
 
-- `SITE` reserves through `000`.
+- `SITE` reserves through `001`.
