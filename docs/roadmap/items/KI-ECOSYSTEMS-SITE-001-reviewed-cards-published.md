@@ -27,3 +27,7 @@ The cards are drafted in the backpack's `ki-agentic-ecosystems` skill and synced
 
 - In: Kris's review of the cards; the resync at the reviewed commit; removing the "Draft" marking.
 - Out: the cards' wording, labels and crosswalk terms, which the backpack's skill owns; a push that publishes the site, which needs Kris's word.
+
+## Discussion
+
+Nothing has started; the record waits on Kris's review of the cards.
