@@ -2,6 +2,7 @@
 ki-id: KI-ECOSYSTEMS-SITE-001
 ki-area: SITE
 title: Reviewed cards published
+ki-theme: foundations
 ki-priority: low
 ki-size: s
 ki-status: triage
