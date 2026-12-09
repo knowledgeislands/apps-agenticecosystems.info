@@ -68,6 +68,10 @@ Card paths are relative to `skills/keystone/ki-agentic-ecosystems/knowledge/`. T
 | MCP: agent harness and MCP server; servers offer tools and data | `specs/mcp/spec.mcp.md`, `industry/industry.tool.md` |
 | A2A: agent and remote agent in another system; memory and tools unseen | `specs/a2a/spec.a2a.md`, `industry/industry.remote-agent.md` |
 
+## whole-picture
+
+Run `python3 docs/design/diagrams/draw-whole-picture.py` from the repository root to redraw both themes. The drawing brings together the relationships from layers-stack, roles and protocols above. The Agent Skills link uses the skill folder from `industry/industry.skill.md`, and the MCP link uses the tool-serving endpoint from `specs/mcp/spec.mcp.server.md`.
+
 ## names-senses (optional)
 
 Generated from the snapshot `crosswalk`: every vendor word listed as a narrower match under two or more terms, from the vendor-name cards `vendors/anthropic/anthropic.claude.md`, `anthropic.claude-code.md`, `vendors/openai/openai.codex.md`, `openai.chatgpt.md`, `vendors/google/google.gemini.md` and `vendors/microsoft/microsoft.copilot.md`.

@@ -1,10 +1,10 @@
 # Diagrams for agenticecosystems.info
 
-The six images of the image brief ([docs/design/image-brief.md](../../../../../../docs/design/image-brief.md)), plus one optional extra. Each image is two SVGs here, `<name>-light.svg` and `<name>-dark.svg`, each fixed to its theme. The facts behind each label, and the card each comes from, are in [docs/design/diagrams/sources.md](../../../../../../docs/design/diagrams/sources.md).
+The seven images of the image brief ([docs/design/image-brief.md](../../../../../../docs/design/image-brief.md)), plus one optional extra. Each image is two SVGs here, `<name>-light.svg` and `<name>-dark.svg`, each fixed to its theme. The facts behind each label, and the card each comes from, are in [docs/design/diagrams/sources.md](../../../../../../docs/design/diagrams/sources.md).
 
-Every image is 400 units wide with no text under 18 units, so at 375 px wide nothing is smaller than the page's 16 px body text; on desktop it simply scales up. Text is real text in the site's system font stack, colours are the site's tokens, and each file has a `<title>` and `<desc>`. Text meets 4.5:1 and shapes 3:1 against their backgrounds in both themes.
+The narrow images are 400 units wide with text at least 18 units. The whole-picture diagram is 960 units wide with text at least 16 units and uses horizontal scrolling on narrow screens. Text is real text in the site's system font stack, colours are the site's tokens, and each file has a `<title>` and `<desc>`. Text meets 4.5:1 and shapes 3:1 against their backgrounds in both themes.
 
-Limner redraws them from its drawing scripts, which read the site's snapshot `apps/site/src/_data/ecosystemMap.json5`, so new product cards change the map's counts on a redraw. Ask Limner for a redraw rather than editing the counts by hand.
+The ecosystem map’s drawing script reads the site's snapshot `apps/site/src/_data/ecosystemMap.json5`, so new product cards change its counts on a redraw. Ask Limner for a redraw rather than editing the counts by hand.
 
 Under each heading, the first paragraph is the alt text, in the form the brief's README expects; the caption and slot follow it.
 
@@ -20,7 +20,7 @@ Eight terms stacked from the base up: the model, the agent harness that turns it
 The map at a glance: the parts products play, with one dot per product card that fills each (client, agent host, agent, agent harness, and the model at the base); the five specifications that join them, MCP, ACP, AHP, A2A and Agent Skills, with how many products conform to each; and the bot, Knowledge Islands' word for a durable, named agent, still a draft.
 
 - **Caption:** What the map covers: the parts, the specifications that join them, and how many products are on the map so far. Counts come from draft product cards.
-- **Slot:** `ecosystem-map`, the home page, in the hero.
+- **Slot:** `ecosystem-map`, below "Start here" once `whole-picture` is in the home page hero.
 
 ## crosswalk
 
@@ -49,6 +49,13 @@ Five open specifications, each drawn as the connection between two parts: AHP be
 
 - **Caption:** Which specification sits between which two parts.
 - **Slot:** `protocols`, the top of /specifications/.
+
+## whole-picture
+
+A client opens a window onto sessions that an agent host owns. The host runs harnesses that turn models into agents. An agent can start a subagent, sessions in an agent team message each other, and the host keeps and wakes a named agent called a bot. The host may provide the execution environment where a session’s tool calls run on a machine. The labelled links are AHP between client and host, ACP between client and agent, MCP between harness and MCP server, Agent Skills between harness and skill folder, and A2A between agent and remote agent.
+
+- **Caption:** How the parts of an agentic system fit together and where the five specifications connect them.
+- **Slot:** `whole-picture`, home page hero and top of the overview. At phone widths, keep the SVG at 960 CSS pixels inside a horizontally scrollable container.
 
 ## names-senses
 
