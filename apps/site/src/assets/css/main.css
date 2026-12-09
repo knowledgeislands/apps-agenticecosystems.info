@@ -652,11 +652,18 @@
     font-size: 0.9em;
   }
 
+  /* The diagrams are drawn 400 units wide with 18-unit text, so 28rem keeps their text near body size
+     instead of scaling it up with the page. A wide diagram sets --diagram-max on its figure. */
   .diagram img {
     display: block;
     width: 100%;
-    max-width: 60rem;
+    max-width: var(--diagram-max, 28rem);
     height: auto;
+  }
+
+  .state-older summary {
+    cursor: pointer;
+    margin-top: 0.75rem;
   }
 
   #roles .card + .card {

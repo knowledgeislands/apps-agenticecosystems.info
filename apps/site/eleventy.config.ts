@@ -119,6 +119,8 @@ export default function (eleventyConfig: UserConfig) {
 
   // whereEq - the items of an array whose key equals a value:
   // {% for term in ecosystemMap.glossary | whereEq("kind", "industry") %}
+  eleventyConfig.addFilter('take', (arr: unknown[], n: number) => arr.slice(0, n))
+  eleventyConfig.addFilter('skip', (arr: unknown[], n: number) => arr.slice(n))
   eleventyConfig.addFilter('whereEq', (arr: unknown, key: string, value: unknown) => {
     if (!Array.isArray(arr)) return []
     return arr.filter((item) => (item as Record<string, unknown>)[key] === value)

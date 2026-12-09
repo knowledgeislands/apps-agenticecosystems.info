@@ -55,8 +55,8 @@ permalink: /
     <ul class="product-grid">
       {%- for product in map.products %}
       <li class="card" id="product-{{ product.slug }}">
-        <p class="product-name"><a href="/products/{{ product.slug }}/">{{ product.name }}</a> {{ m.statusBadge(product.status) }}</p>
-        <p class="product-maker">{{ product.vendor }} · reviewed {{ product.reviewed | longDate }}</p>
+        <p class="product-name"><a href="/products/{{ product.slug }}/">{{ product.name }}</a></p>
+        <p class="product-maker">{{ product.vendor }}</p>
         {%- if product.instanceOf.length %}
         <ul class="roles" aria-label="An instance of">
           {%- for card in product.instanceOf %}

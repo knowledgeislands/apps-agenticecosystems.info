@@ -66,10 +66,20 @@ eleventyComputed:
     <h2 id="state-title">State of play</h2>
     <p class="section-intro">How things stand, newest first, as the card records it.</p>
     <ul class="state-of-play">
-      {%- for item in product.stateOfPlay %}
+      {%- for item in product.stateOfPlay | take(2) %}
       <li><time datetime="{{ item.date }}">{{ item.date | longDate }}</time> <span>{{ item.html | safe }}{% if item.sources.length %} <span class="cell-sources">{{ m.citeAll(item.sources) }}</span>{% endif %}</span></li>
       {%- endfor %}
     </ul>
+    {%- if product.stateOfPlay.length > 2 %}
+    <details class="state-older">
+      <summary>Earlier updates ({{ product.stateOfPlay.length - 2 }})</summary>
+      <ul class="state-of-play">
+        {%- for item in product.stateOfPlay | skip(2) %}
+        <li><time datetime="{{ item.date }}">{{ item.date | longDate }}</time> <span>{{ item.html | safe }}{% if item.sources.length %} <span class="cell-sources">{{ m.citeAll(item.sources) }}</span>{% endif %}</span></li>
+        {%- endfor %}
+      </ul>
+    </details>
+    {%- endif %}
   </div>
 </section>
 

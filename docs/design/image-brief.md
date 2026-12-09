@@ -1,6 +1,6 @@
 # Image brief
 
-A brief for Limner, the designer, for the diagrams that help a reader understand agenticecosystems.info. Kris asked for it on 22 November 2026 (ECOSYSTEMS-SITE, ki.summit change 21): "some images and things like that that supplement the understanding of it all". Six images are planned, agreed with Limner, each with its purpose, its content and where it goes on the site.
+A brief for Limner, the designer, for the diagrams that help a reader understand agenticecosystems.info. Kris asked for it on 22 November 2026 (ECOSYSTEMS-SITE, ki.summit change 21): "some images and things like that that supplement the understanding of it all". Seven images are planned, agreed with Limner, each with its purpose, its content and where it goes on the site.
 
 ## Contents
 
@@ -13,6 +13,7 @@ A brief for Limner, the designer, for the diagrams that help a reader understand
   - [3.4 product-card-anatomy: a product card's anatomy](#34-product-card-anatomy-a-product-cards-anatomy)
   - [3.5 roles: how the roles relate](#35-roles-how-the-roles-relate)
   - [3.6 protocols: which protocols connect which parts](#36-protocols-which-protocols-connect-which-parts)
+  - [3.7 whole-picture: every term in one landscape diagram](#37-whole-picture-every-term-in-one-landscape-diagram)
 
 ## 1. How the images reach the site
 
@@ -63,3 +64,11 @@ A brief for Limner, the designer, for the diagrams that help a reader understand
 - **Purpose.** Show which open specification sits between which two parts, so a reader can place MCP, ACP, AHP, A2A and Agent Skills at a glance.
 - **Content.** Each specification as a connection, in its card's words: MCP between an agent's harness and the servers offering its tools; ACP between a client and an agent; AHP between a client and an agent host; A2A between an agent and a remote agent; and Agent Skills as what an agent harness loads, by progressive disclosure. Read the [specifications page](https://agenticecosystems.info/specifications/), each specification and its parts.
 - **Where.** The top of `/specifications/`.
+
+### 3.7 whole-picture: every term in one landscape diagram
+
+- **Why.** Kris, 9 December 2026: the site "looks like a lot of boxes with no common sense", with no one diagram that shows all of it together; the six images above are narrow phone-width stacks, each answering one question.
+- **Purpose.** One picture a reader can hold before any page: how the terms relate to each other and which specification joins which two, with the connections drawn rather than listed.
+- **Content.** One connected landscape diagram, not a stack of boxes: a client, a window onto a session; the agent host that owns sessions and runs agent harnesses, drawn apart from the machine and the execution environment it may provide; a harness turning a model into an agent, which may start a subagent, with agent teams as sessions messaging each other and a bot as a named agent its host keeps and wakes; and the five specifications drawn as labelled links on the connections they sit on (ACP, AHP, MCP, A2A, Agent Skills), as 3.6 sets them. Use only the cards' words, no product names and no counts.
+- **Size.** Landscape, 960 units wide, with no text under 16 units, so on a desktop at the page's 60rem it reads at body size. The site stops scaling the narrow images up (28rem); this one sets a wider limit on its figure. For a phone, also draw a portrait fallback at 400 units wide, or say if the landscape one reads at 375 pixels with horizontal scroll.
+- **Where.** The home page, in the hero, above the current ecosystem-map, which moves below "Start here"; and the top of the overview. Name it `whole-picture`, both themes, with alt text and caption in the diagrams README.
