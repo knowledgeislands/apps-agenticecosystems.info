@@ -661,6 +661,16 @@
     height: auto;
   }
 
+  /* The landscape picture keeps its 16px labels at 960px and scrolls sideways on a phone. */
+  #figure-whole-picture {
+    overflow-x: auto;
+  }
+
+  #figure-whole-picture img {
+    min-width: 960px;
+    max-width: 60rem;
+  }
+
   .state-older summary {
     cursor: pointer;
     margin-top: 0.75rem;

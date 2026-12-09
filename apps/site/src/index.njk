@@ -14,6 +14,7 @@ permalink: /
     <p class="lede">A reference map of agentic ecosystems: the terms the field uses, the specifications that connect its parts, and the products that play each part.</p>
     <p>{{ map.products.length }} products are read against {{ map.capabilities.length }} capabilities, {{ map.glossary.length }} terms are defined, and {{ map.specifications.length }} specifications are set out, every fact citing its source and the date it was read.</p>
     {{ m.siteDraftNotice(map.source, "This reference is generated from the Knowledge Islands backpack's knowledge map.") }}
+    {% imageSlot "whole-picture", "The whole agentic system in one picture: a client, the agent host that owns sessions and runs agent harnesses, and the specifications that join them." %}
     {#- Image slot 2, the ecosystem map at a glance (docs/design/image-brief.md). #}
     {% imageSlot "ecosystem-map", "The agentic ecosystem at a glance: models, agent harnesses, agent hosts and clients, the specifications between them, and where the mapped products sit." %}
   </div>
