@@ -6,7 +6,7 @@ ki-theme: foundations
 ki-priority: low
 ki-size: s
 ki-status: triage
-ki-assignee: work/ki.summit
+ki-assignee: work/ki.apex
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
