@@ -30,6 +30,7 @@ maturity = "founding"
 [skills.ki-authoring]
 
 [skills.ki-design]
+strict = true
 
 [skills.ki-guides]
 
