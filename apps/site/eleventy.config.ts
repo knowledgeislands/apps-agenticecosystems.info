@@ -130,6 +130,7 @@ export default function (eleventyConfig: UserConfig) {
   // withoutVersionNotes - a specification's lead text without the sentences that give its version, revision, release
   // dates or governance, which date quickly and are on the card. Each paragraph is cut sentence by sentence, at a full
   // stop or a semicolon; a paragraph left with nothing is dropped, and other blocks (headings, lists) stay.
+  const keepFact = /\b(?:stateless|deprecates|JSON-RPC)\b/iu
   const versionNote = /\b(?:revisions?|releases?|released|versions?|governs?|governance|AAIF|Foundation)\b/iu
   eleventyConfig.addFilter('withoutVersionNotes', (html: string) =>
     html
@@ -142,12 +143,17 @@ export default function (eleventyConfig: UserConfig) {
         let text = ''
         let joined = true
         for (let index = 0; index < pieces.length; index += 2) {
-          const sentence = pieces[index]
-          const separator = pieces[index + 1] ?? ''
-          if (versionNote.test(sentence.replace(/<[^>]+>/gu, ''))) {
+          let sentence = pieces[index]
+          const plain = sentence.replace(/<[^>]+>/gu, '')
+          // Facts that only mention a version or a governor stay: what a revision changed, what it deprecates, how
+          // versions are negotiated, and which clients a protocol has.
+          const client = sentence.match(/,? and ((?:<a[^>]*>)?Zed[\s\S]*? is one of its clients[\s\S]*)$/u)
+          if (client && versionNote.test(plain)) sentence = client[1]
+          else if (!keepFact.test(plain) && versionNote.test(plain)) {
             joined = false
             continue
           }
+          const separator = pieces[index + 1] ?? ''
           // A sentence that follows a cut one starts a new sentence; a semicolon before it was cut with the rest.
           const start = joined || text === '' ? sentence : sentence.replace(/^[a-z]/u, (letter) => letter.toUpperCase())
           text += (text === '' ? '' : ' ') + start
@@ -197,12 +203,12 @@ export default function (eleventyConfig: UserConfig) {
   // ── Shortcode: image slot ────────────────────────────────────────────────
   // {% imageSlot "layers-stack", "fallback alt text" %} (a third argument, "plain", leaves the caption out) marks where one of the designer's diagrams goes. The images
   // live in src/assets/images/diagrams/ as <name>-light.svg and <name>-dark.svg, with alt text under a `## <name>`
-  // heading in that folder's README.md, and its caption on a `- **Caption:**` line (docs/design/image-brief.md). The slot renders only once the light image
+  // heading in that folder's _index.md, and its caption on a `- **Caption:**` line (docs/design/image-brief.md). The slot renders only once the light image
   // exists, so the build passes before the images land; until then it leaves only a comment in the page.
   const diagrams = 'src/assets/images/diagrams'
   /** The image's alt text, the first paragraph under its `## <name>` heading, and its `- **Caption:**` line. */
   const describe = (name: string, fallback: string): { alt: string; caption?: string } => {
-    const readme = `${diagrams}/README.md`
+    const readme = `${diagrams}/_index.md`
     if (!existsSync(readme)) return { alt: fallback }
     const lines = readFileSync(readme, 'utf-8').split('\n')
     const start = lines.findIndex((line) => line.trim() === `## ${name}`)
