@@ -104,10 +104,10 @@ describe('buildEcosystemMap', () => {
       `---\nid: system.bot\ntitle: Bot\ntype: system-term\nstatus: proposal\n---\n\n# Bot\n\nA bot has a home.\n`
     )
     const map = buildEcosystemMap(more, { ref: REF, committed: '2026-11-22' })
-    expect(map.glossary.map((t) => [t.slug, t.kind, t.url])).toEqual([
-      ['session', 'industry', '/glossary/session/'],
-      ['model', 'industry', '/glossary/model/'],
-      ['bot', 'system', '/glossary/bot/']
+    // Knowledge Islands' own words have no page on the public site.
+    expect(map.glossary.map((t) => [t.slug, t.url])).toEqual([
+      ['session', '/glossary/session/'],
+      ['model', '/glossary/model/']
     ])
     expect(map.glossary[1].instances).toEqual([{ slug: 'codex', name: 'Codex', vendor: 'OpenAI' }])
     expect(map.specifications.map((s) => [s.anchor, s.parts.map((p) => p.anchor)])).toEqual([
@@ -116,6 +116,40 @@ describe('buildEcosystemMap', () => {
     expect(map.specifications[0].bodyHtml).toContain('<a href="/specifications/#spec-mcp-tools">its tools</a>')
     expect(map.specifications[0].bodyHtml).toContain('<h4>Parts</h4>\n<ul><li>One part.</li><li>Another.</li></ul>')
     expect(map.crosswalk[0].url).toBe('/glossary/session/')
+  })
+
+  test("leaves out a term card's Next pointer and links to Knowledge Islands' own words", () => {
+    const more = files()
+    more.set(
+      'knowledge/industry/industry.model.md',
+      `---\nid: industry.model\ntitle: Model\ntype: term\nstatus: agreed\n---\n\n# Model\n\nA model decides, as a [bot][system.bot] does.\n\nIt is read, like a [bot][system.bot].\n\n` +
+        `## Next\n\n[Session][industry.session] follows.\n\n[system.bot]: ../system/system.bot.md\n[industry.session]: ./industry.session.md\n`
+    )
+    more.set(
+      'knowledge/system/system.bot.md',
+      `---\nid: system.bot\ntitle: Bot\ntype: system-term\nstatus: proposal\n---\n\n# Bot\n\nA bot has a home.\n`
+    )
+    const model = buildEcosystemMap(more, { ref: REF, committed: '2026-11-22' }).glossary.find(
+      (t) => t.slug === 'model'
+    )
+    expect(model?.bodyHtml).toBe('<p>A model decides, as a bot does.</p>\n<p>It is read, like a bot.</p>')
+    expect(model?.summaryHtml).toBe('A model decides, as a bot does.')
+  })
+
+  test('marks the rows a page leaves out: not found, a term nobody words, a column the matrix omits', () => {
+    const more = files()
+    const path = 'knowledge/products/product.codex.md'
+    more.set(path, (more.get(path) as string).replace('| GPT models |', '| Not found |'))
+    const map = buildEcosystemMap(more, { ref: REF, committed: '2026-11-22' })
+    expect(map.products[0].capabilities.map((c) => c.notFound)).toEqual([true, false])
+    expect(map.crosswalk.map((t) => [t.slug, t.mapped])).toEqual([
+      ['session', true],
+      ['model', false]
+    ])
+    expect(map.capabilities.every((c) => c.inMatrix)).toBe(true)
+    const pages = expectedPages(map)
+    expect(pages.find((p) => p.page === 'crosswalk/index.html')?.anchors).toEqual(['term-session'])
+    expect(pages.find((p) => p.page === 'products/codex/index.html')?.anchors).toEqual(['cap-session', 'source-S1'])
   })
 
   test('refuses a product whose capability rows depart from the standard', () => {
@@ -156,7 +190,8 @@ describe('the committed snapshot', () => {
     const map = committed()
     const matrix = expectedPages(map).find((page) => page.page === 'matrix/index.html')
     expect(matrix?.anchors.filter((id) => id.startsWith('cell-')).length).toBe(
-      map.products.length * map.capabilities.length
+      map.products.length * map.capabilities.filter((capability) => capability.inMatrix).length
     )
+    expect(map.capabilities.filter((capability) => !capability.inMatrix).map((c) => c.slug)).toEqual(['ahp', 'a2a'])
   })
 })

@@ -24,7 +24,8 @@ import {
   renderBlocks,
   renderInline,
   splitFrontMatter,
-  textProperty
+  textProperty,
+  withoutSection
 } from './cards.ts'
 
 export const SOURCE_REPOSITORY = 'knowledgeislands/ki-agent-backpack'
@@ -47,6 +48,15 @@ const MATCHES: Readonly<Record<string, string>> = {
 
 /** Anthropic and OpenAI lead (the graph's LEADERS constraint), so their columns come first; the rest alphabetically. */
 const LEADERS = ['Anthropic', 'OpenAI']
+
+/** Capabilities the matrix leaves out of its columns (their cells stay on each product's page), by slug. */
+const MATRIX_OMITTED = ['ahp', 'a2a']
+
+/**
+ * A capability cell whose detail only says nothing was found, such as "Not found" or "Not found in the docs index".
+ * The product page leaves such a row out and says so once; a cell that says more, such as why, stays.
+ */
+const NOT_FOUND = /^Not found(?: in (?:the )?docs(?: index)?)?\.?$/iu
 
 export interface Pin {
   /** The 40-character commit the cards were read at. */
@@ -72,6 +82,8 @@ export interface ProductCapability {
   id: string
   slug: string
   value: CapabilityValue
+  /** The detail says only that nothing was found, so the product page does not list the row. */
+  notFound: boolean
   detailHtml: string
   sources: SourceRef[]
 }
@@ -99,6 +111,8 @@ export interface Capability {
   label: string
   asks: string
   url: string
+  /** Whether the matrix has a column for it. */
+  inMatrix: boolean
 }
 
 export interface VendorWord {
@@ -117,6 +131,8 @@ export interface CrosswalkTerm {
   status: string
   url: string
   summaryHtml: string
+  /** Whether any vendor card words it; the crosswalk leaves out a term nobody does. */
+  mapped: boolean
   words: { vendor: string; entries: VendorWord[] }[]
 }
 
@@ -126,12 +142,10 @@ export interface ProductRef {
   vendor: string
 }
 
-/** A glossary entry: an industry term or one of Knowledge Islands' own words, with a page of its own. */
+/** A glossary entry: one of the industry's terms, in reading order, with a page of its own. */
 export interface GlossaryTerm {
   id: string
   slug: string
-  /** `industry` for the field's terms, in reading order; `system` for Knowledge Islands' own words. */
-  kind: 'industry' | 'system'
   label: string
   status: string
   /** The term's page on the site. */
@@ -220,9 +234,13 @@ const resolver =
 /** A specification card's anchor on the specifications page: its id with dots as hyphens, `spec-mcp-host`. */
 const specAnchor = (id: string): string => id.replace(/\./gu, '-')
 
-/** The site page a card has, if any: a glossary page per term, an anchor per specification, a page per product. */
+/**
+ * The site page a card has, if any: a glossary page per industry term, an anchor per specification, a page per
+ * product. Knowledge Islands' own words (`system-term`) have no page on the public site, so a link to one falls back to
+ * its card on GitHub.
+ */
 const pageOf = (card: Card): string | undefined => {
-  if (card.data.type === 'term' || card.data.type === 'system-term') return `/glossary/${slugOf(card.id)}/`
+  if (card.data.type === 'term') return `/glossary/${slugOf(card.id)}/`
   if (card.data.type === 'specification') return `/specifications/#${specAnchor(card.id)}`
   if (card.data.type === 'product') return `/products/${slugOf(card.id)}/`
   return undefined
@@ -304,6 +322,7 @@ const buildProduct = (
       id: row.term,
       slug: slugOf(row.term),
       value: row.value,
+      notFound: NOT_FOUND.test(row.detail.replace(/<[^>]+>/gu, '').trim()),
       detailHtml: renderInline(row.detail, resolve),
       sources: cite(row.sources, `${where}: the ${row.label} row`)
     })),
@@ -386,6 +405,7 @@ const buildCrosswalk = (
         status: textProperty(term.data, 'status', term.path),
         url: pages.get(term.path) ?? blobUrl(pin.ref, term.path),
         summaryHtml: renderInline(leadParagraph(term.body, term.path), resolver(term, pin.ref, pages)),
+        mapped: words.some((column) => column.entries.length > 0),
         words
       }
     })
@@ -398,7 +418,11 @@ const productRef = (product: Product): ProductRef => ({
   vendor: product.vendor
 })
 
-/** The glossary: the industry's terms in reading order, then Knowledge Islands' own words in the graph's order. */
+/** A card's HTML without the links to Knowledge Islands' own words, whose cards the public site does not point to. */
+const unlinkSystemCards = (html: string): string =>
+  html.replace(/<a href="[^"]*\/knowledge\/system\/[^"]*">([^<]*)<\/a>/gu, '$1')
+
+/** The glossary: the industry's terms in reading order. Each page leaves out its card's "Next" pointer. */
 const buildGlossary = (
   cards: Card[],
   graph: Card,
@@ -406,26 +430,24 @@ const buildGlossary = (
   pin: Pin,
   pages: ReadonlyMap<string, string>
 ): GlossaryTerm[] => {
-  const entry = (card: Card, kind: GlossaryTerm['kind']): GlossaryTerm => {
+  const entry = (card: Card): GlossaryTerm => {
     const resolve = resolver(card, pin.ref, pages)
     return {
       id: card.id,
       slug: slugOf(card.id),
-      kind,
       label: textProperty(card.data, 'title', card.path),
       status: textProperty(card.data, 'status', card.path),
       url: pages.get(card.path) as string,
       cardUrl: blobUrl(pin.ref, card.path),
-      summaryHtml: renderInline(leadParagraph(card.body, card.path), resolve),
-      bodyHtml: renderBlocks(card.body, resolve),
+      summaryHtml: unlinkSystemCards(renderInline(leadParagraph(card.body, card.path), resolve)),
+      bodyHtml: unlinkSystemCards(renderBlocks(withoutSection(card.body, 'Next'), resolve)),
       instances: products.filter((product) => product.instanceOf.some((ref) => ref.id === card.id)).map(productRef)
     }
   }
-  const industry = cards.filter((card) => card.data.type === 'term').sort(byOrder(industryOrder(graph)))
-  const system = cards
-    .filter((card) => card.data.type === 'system-term')
-    .sort(byOrder(subgraphOrder(graph, 'System', 'system.')))
-  const glossary = [...industry.map((card) => entry(card, 'industry')), ...system.map((card) => entry(card, 'system'))]
+  const glossary = cards
+    .filter((card) => card.data.type === 'term')
+    .sort(byOrder(industryOrder(graph)))
+    .map(entry)
   const slugs = new Set<string>()
   for (const term of glossary) {
     if (slugs.has(term.slug)) throw new Error(`${term.id}: its glossary page /glossary/${term.slug}/ is taken`)
@@ -522,7 +544,8 @@ export const buildEcosystemMap = (files: ReadonlyMap<string, string>, pin: Pin):
       slug: slugOf(spec.term),
       label: spec.label,
       asks: spec.asks,
-      url: pages.get(card.path) ?? blobUrl(pin.ref, card.path)
+      url: pages.get(card.path) ?? blobUrl(pin.ref, card.path),
+      inMatrix: !MATRIX_OMITTED.includes(slugOf(spec.term))
     }
   })
 
@@ -560,18 +583,21 @@ export const expectedPages = (map: EcosystemMap): { page: string; anchors: strin
     page: 'matrix/index.html',
     anchors: map.products.flatMap((product) => [
       `product-${product.slug}`,
-      ...product.capabilities.map((capability) => `cell-${product.slug}-${capability.slug}`)
+      ...product.capabilities
+        .filter((_, index) => map.capabilities[index].inMatrix)
+        .map((capability) => `cell-${product.slug}-${capability.slug}`)
     ])
   },
-  { page: 'crosswalk/index.html', anchors: map.crosswalk.map((term) => `term-${term.slug}`) },
-  { page: 'index.html', anchors: ['start', ...map.products.map((product) => `product-${product.slug}`)] },
+  {
+    page: 'crosswalk/index.html',
+    anchors: map.crosswalk.filter((term) => term.mapped).map((term) => `term-${term.slug}`)
+  },
+  { page: 'index.html', anchors: map.products.map((product) => `product-${product.slug}`) },
   {
     page: 'overview/index.html',
-    anchors: map.glossary
-      .filter((term) => term.kind === 'industry' && term.instances.length > 0)
-      .map((term) => `role-${term.slug}`)
+    anchors: map.glossary.filter((term) => term.instances.length > 0).map((term) => `role-${term.slug}`)
   },
-  { page: 'how-to-read/index.html', anchors: ['values', 'evidence', 'status'] },
+  { page: 'how-to-read/index.html', anchors: ['values', 'evidence'] },
   { page: 'glossary/index.html', anchors: map.glossary.map((term) => `term-${term.slug}`) },
   ...map.glossary.map((term) => ({ page: `glossary/${term.slug}/index.html`, anchors: ['definition'] })),
   {
@@ -581,7 +607,9 @@ export const expectedPages = (map: EcosystemMap): { page: string; anchors: strin
   ...map.products.map((product) => ({
     page: `products/${product.slug}/index.html`,
     anchors: [
-      ...product.capabilities.map((capability) => `cap-${capability.slug}`),
+      ...product.capabilities
+        .filter((capability) => !capability.notFound)
+        .map((capability) => `cap-${capability.slug}`),
       ...product.sources.map((source) => `source-${source.id}`)
     ]
   }))

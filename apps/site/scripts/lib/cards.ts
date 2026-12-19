@@ -117,6 +117,15 @@ export const section = (body: string, heading: string, where: string): string =>
   return (end === -1 ? rest : rest.slice(0, end)).join('\n')
 }
 
+/** A card's body without one `## heading` section, up to the next second-level heading or the end. */
+export const withoutSection = (body: string, heading: string): string => {
+  const lines = body.split('\n')
+  const start = lines.findIndex((line) => line.trim() === `## ${heading}`)
+  if (start === -1) return body
+  const end = lines.slice(start + 1).findIndex((line) => /^#{1,2} /u.test(line))
+  return [...lines.slice(0, start), ...(end === -1 ? [] : lines.slice(start + 1 + end))].join('\n')
+}
+
 /** The first paragraph after the card's `# title`. */
 export const leadParagraph = (body: string, where: string): string => {
   const lines = body.split('\n')
