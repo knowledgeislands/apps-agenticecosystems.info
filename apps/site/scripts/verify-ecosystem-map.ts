@@ -5,11 +5,13 @@
  * card is a proposal, and every page's footer naming the parent site.
  *
  * It reads the committed snapshot and the built dist/ from disk rather than importing the build, so it cannot share a
- * defect with what it checks. Run from apps/site, after Eleventy. Drift from the pinned backpack commit is checked
+ * defect with what it checks. It also follows every internal link in dist/ to its page and fragment, so a page the
+ * site no longer has, such as one cut from the glossary, cannot stay linked. Run from apps/site, after Eleventy. Drift from the pinned backpack commit is checked
  * separately, by `check:ecosystem-map`, because that needs the backpack.
  */
 
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import JSON5 from 'json5'
 import { type EcosystemMap, expectedPages, mapFaults } from './lib/ecosystem-map.ts'
 
@@ -40,8 +42,33 @@ if (faults.length === 0) {
   }
 }
 
+/** Every internal link of every built page must reach a built page, and its fragment an element id in it. */
+const checkLinks = (): number => {
+  let checked = 0
+  const pages = (readdirSync('dist', { recursive: true }) as string[]).filter(
+    (path) => path.endsWith('.html') && !path.startsWith('assets/')
+  )
+  for (const page of pages) {
+    const html = readFileSync(join('dist', page), 'utf8')
+    for (const [, href] of html.matchAll(/\shref="([^"]+)"/gu)) {
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/iu.test(href)) continue
+      const [path, fragment] = href.split('#')
+      const target = path === '' ? join('dist', page) : resolve(dirname(join('dist', page)), path)
+      checked += 1
+      if (!existsSync(target)) {
+        faults.push(`dist/${page} links ${href}, which is not built`)
+        continue
+      }
+      if (fragment && target.endsWith('.html') && !readFileSync(target, 'utf8').includes(`id="${fragment}"`))
+        faults.push(`dist/${page} links ${href}, but the page has no #${fragment}`)
+    }
+  }
+  return checked
+}
+const links = faults.length === 0 ? checkLinks() : 0
+
 if (faults.length > 0) {
   for (const fault of faults) console.error(`verify:ecosystem-map: ${fault}`)
   process.exit(1)
 }
-console.log(`verify:ecosystem-map: ${anchors} generated entries rendered`)
+console.log(`verify:ecosystem-map: ${anchors} generated entries rendered, ${links} internal links followed`)
