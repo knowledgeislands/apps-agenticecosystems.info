@@ -7,14 +7,15 @@ permalink: /matrix/
 {%- import "macros/map.njk" as m %}
 {%- set map = ecosystemMap %}
 {%- set drafts = map.products | whereEq("status", "proposal") %}
+{%- set columns = map.capabilities | whereEq("inMatrix", true) %}
 
 <section class="hero hero-compact" aria-labelledby="page-title">
   <div class="container">
     <h1 id="page-title">Capability matrix</h1>
     <p class="lede">What each product can do, read against the terms of the map.</p>
-    <p>Each row is a product and each column a capability, in the order its card standard sets. A cell says whether a source says the product does it, does it only in part or in preview, does not, or whether no source read says either way. Each cell links to the product's page for the detail, and cites its sources, each with the date it was read.</p>
+    <p>Each row is a product and each column a capability, in the order its card standard sets. A cell says whether a source says the product does it, does it only in part or in preview, does not, or whether no source read says either way. Each cell links to the product's page for the detail and its sources.</p>
     {%- if drafts.length %}
-    {{ m.draftNotice(map.source.reviewed, map.source, "These product cards are") }}
+    {{ m.draftNotice(map.source.reviewed) }}
     {%- endif %}
   </div>
 </section>
@@ -30,11 +31,11 @@ permalink: /matrix/
     </ul>
     <div class="matrix-scroll" role="region" aria-labelledby="matrix-caption" tabindex="0">
       <table class="matrix">
-        <caption id="matrix-caption">{{ map.products.length }} products against {{ map.capabilities.length }} capabilities. Sources read {% for date in map.source.readDates %}{{ date | longDate }}{% if not loop.last %}, {% endif %}{% endfor %}.</caption>
+        <caption id="matrix-caption">{{ map.products.length }} products against {{ columns.length }} capabilities. Sources read {% for date in map.source.readDates %}{{ date | longDate }}{% if not loop.last %}, {% endif %}{% endfor %}.</caption>
         <thead>
           <tr>
             <th scope="col" class="matrix-corner">Product</th>
-            {%- for capability in map.capabilities %}
+            {%- for capability in columns %}
             <th scope="col" class="matrix-head" id="capability-{{ capability.slug }}"><a data-plain href="{{ capability.url }}" title="{{ capability.asks }}"><span>{{ capability.label }}</span></a></th>
             {%- endfor %}
           </tr>
@@ -45,15 +46,13 @@ permalink: /matrix/
             <th scope="row" class="matrix-product">
               <a href="/products/{{ product.slug }}/">{{ product.name }}</a>
               <span class="matrix-maker">{{ product.vendor }}</span>
-              <span class="matrix-reviewed">{{ m.statusLabel(product.status) }}, reviewed {{ product.reviewed | longDate }}</span>
             </th>
             {%- for cell in product.capabilities %}
+            {%- if map.capabilities[loop.index0].inMatrix %}
             <td class="matrix-cell" id="cell-{{ product.slug }}-{{ cell.slug }}">
-              <a class="value value-{{ cell.value }}" href="/products/{{ product.slug }}/#cap-{{ cell.slug }}" title="{{ product.name }}, {{ map.capabilities[loop.index0].label }}: {{ m.valueLabel(cell.value) }}. {{ cell.detailHtml | striptags | safe }}"><span aria-hidden="true">{{ m.valueGlyph(cell.value) }}</span><span class="sr-only">{{ m.valueLabel(cell.value) }}</span></a>
-              {%- if cell.sources.length %}
-              <span class="cell-sources">{{ m.citeAll(cell.sources) }}</span>
-              {%- endif %}
+              <a class="value value-{{ cell.value }}" href="/products/{{ product.slug }}/{% if not cell.notFound %}#cap-{{ cell.slug }}{% endif %}" title="{{ product.name }}, {{ map.capabilities[loop.index0].label }}: {{ m.valueLabel(cell.value) }}. {{ cell.detailHtml | striptags | safe }}"><span aria-hidden="true">{{ m.valueGlyph(cell.value) }}</span><span class="sr-only">{{ m.valueLabel(cell.value) }}</span></a>
             </td>
+            {%- endif %}
             {%- endfor %}
           </tr>
           {%- endfor %}

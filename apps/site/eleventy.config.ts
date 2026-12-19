@@ -121,6 +121,45 @@ export default function (eleventyConfig: UserConfig) {
   // {% for term in ecosystemMap.glossary | whereEq("kind", "industry") %}
   eleventyConfig.addFilter('take', (arr: unknown[], n: number) => arr.slice(0, n))
   eleventyConfig.addFilter('skip', (arr: unknown[], n: number) => arr.slice(n))
+  // pluck and unique - the values of one key across an array, and an array without repeats, in order:
+  // {% for date in product.sources | pluck("read") | unique %}
+  eleventyConfig.addFilter('pluck', (arr: unknown, key: string) =>
+    Array.isArray(arr) ? arr.map((item) => (item as Record<string, unknown>)[key]) : []
+  )
+  eleventyConfig.addFilter('unique', (arr: unknown[]) => [...new Set(arr)])
+  // withoutVersionNotes - a specification's lead text without the sentences that give its version, revision, release
+  // dates or governance, which date quickly and are on the card. Each paragraph is cut sentence by sentence, at a full
+  // stop or a semicolon; a paragraph left with nothing is dropped, and other blocks (headings, lists) stay.
+  const versionNote = /\b(?:revisions?|releases?|released|versions?|governs?|governance|AAIF|Foundation)\b/iu
+  eleventyConfig.addFilter('withoutVersionNotes', (html: string) =>
+    html
+      .split('\n')
+      .map((block) => {
+        const paragraph = block.match(/^<p>([\s\S]*)<\/p>$/u)
+        if (!paragraph) return block
+        // Alternating sentences and the separators that followed them.
+        const pieces = paragraph[1].split(/((?<=\.)\s+(?=[A-Z<])|;\s+)/u)
+        let text = ''
+        let joined = true
+        for (let index = 0; index < pieces.length; index += 2) {
+          const sentence = pieces[index]
+          const separator = pieces[index + 1] ?? ''
+          if (versionNote.test(sentence.replace(/<[^>]+>/gu, ''))) {
+            joined = false
+            continue
+          }
+          // A sentence that follows a cut one starts a new sentence; a semicolon before it was cut with the rest.
+          const start = joined || text === '' ? sentence : sentence.replace(/^[a-z]/u, (letter) => letter.toUpperCase())
+          text += (text === '' ? '' : ' ') + start
+          joined = true
+          if (separator.startsWith(';')) text = `${text}${pieces[index + 2] === undefined ? '' : ';'}`
+        }
+        text = text.replace(/;$/u, '.').replace(/;(\s)(?=[A-Z])/gu, '.$1')
+        return text === '' ? '' : `<p>${text}</p>`
+      })
+      .filter((block) => block !== '')
+      .join('\n')
+  )
   eleventyConfig.addFilter('whereEq', (arr: unknown, key: string, value: unknown) => {
     if (!Array.isArray(arr)) return []
     return arr.filter((item) => (item as Record<string, unknown>)[key] === value)
@@ -156,7 +195,7 @@ export default function (eleventyConfig: UserConfig) {
   })
 
   // ── Shortcode: image slot ────────────────────────────────────────────────
-  // {% imageSlot "layers-stack", "fallback alt text" %} marks where one of the designer's diagrams goes. The images
+  // {% imageSlot "layers-stack", "fallback alt text" %} (a third argument, "plain", leaves the caption out) marks where one of the designer's diagrams goes. The images
   // live in src/assets/images/diagrams/ as <name>-light.svg and <name>-dark.svg, with alt text under a `## <name>`
   // heading in that folder's README.md, and its caption on a `- **Caption:**` line (docs/design/image-brief.md). The slot renders only once the light image
   // exists, so the build passes before the images land; until then it leaves only a comment in the page.
@@ -188,14 +227,16 @@ export default function (eleventyConfig: UserConfig) {
   }
   const attr = (text: string): string =>
     text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  eleventyConfig.addShortcode('imageSlot', (name: string, fallbackAlt: string) => {
+  eleventyConfig.addShortcode('imageSlot', (name: string, fallbackAlt: string, mode?: string) => {
     if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`imageSlot: bad image name ${name}`)
     const light = `${diagrams}/${name}-light.svg`
     if (!existsSync(light)) return `<!-- image slot: ${name}, waiting for ${light} -->`
     const dark = existsSync(`${diagrams}/${name}-dark.svg`)
       ? `<source srcset="/assets/images/diagrams/${name}-dark.svg" media="(prefers-color-scheme: dark)" />`
       : ''
-    const { alt, caption } = describe(name, fallbackAlt)
+    const { alt, caption: described } = describe(name, fallbackAlt)
+    // A slot marked "plain" carries no caption: the page's own words stand for it.
+    const caption = mode === 'plain' ? undefined : described
     return (
       `<figure class="diagram" id="figure-${name}"><picture>${dark}` +
       `<img src="/assets/images/diagrams/${name}-light.svg" alt="${attr(alt)}" loading="lazy" />` +

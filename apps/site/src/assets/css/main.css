@@ -430,8 +430,7 @@
     font-weight: 650;
   }
 
-  .matrix-maker,
-  .matrix-reviewed {
+  .matrix-maker {
     display: block;
     font-size: 0.78rem;
     font-weight: 400;
@@ -497,14 +496,6 @@
 
   .crosswalk-term > a {
     font-weight: 650;
-  }
-
-  .crosswalk-summary {
-    display: block;
-    margin-top: 0.25rem;
-    font-size: 0.8rem;
-    font-weight: 400;
-    color: var(--color-muted-foreground);
   }
 
   .crosswalk td {
@@ -671,9 +662,14 @@
     max-width: 60rem;
   }
 
-  .state-older summary {
+  /* A specification part folds behind its heading: the summary holds the h3 and shows it inline beside the marker. */
+  .prose details.card > summary {
     cursor: pointer;
-    margin-top: 0.75rem;
+  }
+
+  .prose details.card > summary h3 {
+    display: inline;
+    margin-top: 0;
   }
 
   #roles .card + .card {
