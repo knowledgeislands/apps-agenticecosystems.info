@@ -326,8 +326,10 @@ export interface CapabilitySpec {
 
 /** The capability rows every product card must hold, in order, read from the standard's section 4.4 table. */
 export const parseCapabilityOrder = (standard: string, where: string): CapabilitySpec[] => {
-  const start = standard.indexOf('### 4.4 Capabilities')
-  if (start === -1) throw new Error(`${where}: no "### 4.4 Capabilities" section`)
+  // The standard lists the rows in "5.1 The capability rows"; before it was revised they sat under "4.4 Capabilities".
+  const heading = ['### 5.1 The capability rows', '### 4.4 Capabilities'].find((title) => standard.includes(title))
+  if (heading === undefined) throw new Error(`${where}: no "### 5.1 The capability rows" section`)
+  const start = standard.indexOf(heading)
   const rest = standard.slice(start)
   const end = rest.indexOf('\n### ', 1)
   const rows = tableRows(rest.slice(0, end === -1 ? undefined : end), ['Row', 'Term card', 'Asks'], where)

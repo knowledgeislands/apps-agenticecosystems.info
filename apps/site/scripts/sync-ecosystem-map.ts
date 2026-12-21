@@ -1,9 +1,10 @@
 /**
  * Vendors the backpack's agentic ecosystem map into site data, at one pinned commit, and checks it for drift.
  *
- * The matrix, the crosswalk and the product pages are generated from the `ki-agentic-ecosystems` skill's knowledge map
- * (ki.summit change 21, ECOSYSTEM-SHAPE a). This command reads the skill's cards and its product cards standard at an
- * immutable commit, builds the snapshot and writes `src/_data/ecosystemMap.json5`, which the build renders. The build
+ * The matrix, the crosswalk and the product pages are generated from the product cards in `content/products/`, which
+ * this repository owns, and from the `ki-agentic-ecosystems` skill's term, specification, vendor and system cards and
+ * its product cards standard, which the backpack owns. This command reads the backpack's files at an immutable commit
+ * and the product cards from disk, builds the snapshot and writes `src/_data/ecosystemMap.json5`, which the build renders. The build
  * never reaches the network or the backpack, so `dist/` is reproducible from the repository alone.
  *
  * Usage, from apps/site:
@@ -18,7 +19,7 @@
 
 import { execFile } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
@@ -28,12 +29,15 @@ import {
   COMMIT,
   type EcosystemMap,
   KNOWLEDGE_PATH,
+  PRODUCTS_PATH,
   SKILL_PATH,
   SOURCE_REPOSITORY,
   STANDARD_PATH
 } from './lib/ecosystem-map.ts'
 
 const OUTPUT = 'src/_data/ecosystemMap.json5'
+/** The product cards, owned here, from apps/site. */
+const PRODUCTS_DIR = 'content/products'
 const execFileAsync = promisify(execFile)
 
 const header = (
@@ -45,8 +49,8 @@ const header = (
 // and check it for drift with:
 //   bun run --cwd apps/site check:ecosystem-map -- [--from <backpack checkout>]
 //
-// Generated from ${SOURCE_REPOSITORY} ${SKILL_PATH}/${KNOWLEDGE_PATH}/ and
-// ${SKILL_PATH}/${STANDARD_PATH}, at ${ref}.
+// Generated from this repository's ${PRODUCTS_DIR}/ and, from ${SOURCE_REPOSITORY} at ${ref},
+// ${SKILL_PATH}/${KNOWLEDGE_PATH}/ and ${SKILL_PATH}/${STANDARD_PATH}.
 `
 
 /** The file text for a snapshot; the drift check compares this text byte for byte. */
@@ -67,13 +71,17 @@ const readAt = async (repo: string, ref: string): Promise<{ files: Map<string, s
   const commit = (await git(repo, ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`])).trim()
   if (commit !== ref) throw new Error(`${ref} resolves to ${commit}; pin the full commit`)
   const committed = (await git(repo, ['log', '-1', '--format=%cs', commit])).trim()
+  // Product cards are this repository's own; a backpack commit from before they moved still holds them, and they are
+  // set aside so the cards on disk are the only ones read.
   const listed = (await git(repo, ['ls-tree', '-r', '--name-only', commit, '--', `${SKILL_PATH}/${KNOWLEDGE_PATH}`]))
     .split('\n')
-    .filter((path) => path.endsWith('.md'))
+    .filter((path) => path.endsWith('.md') && !path.startsWith(`${SKILL_PATH}/${PRODUCTS_PATH}/`))
   const paths = [...listed, `${SKILL_PATH}/${STANDARD_PATH}`]
   const files = new Map<string, string>()
   for (const path of paths)
     files.set(path.slice(SKILL_PATH.length + 1), await git(repo, ['cat-file', 'blob', `${commit}:${path}`]))
+  for (const name of (await readdir(PRODUCTS_DIR)).filter((entry) => entry.endsWith('.md')).sort())
+    files.set(`${PRODUCTS_PATH}/${name}`, await readFile(join(PRODUCTS_DIR, name), 'utf8'))
   return { files, committed }
 }
 
@@ -133,7 +141,8 @@ const main = async (args: string[]): Promise<void> => {
             `${pinned}..${upstream}`,
             '--',
             `${SKILL_PATH}/${KNOWLEDGE_PATH}`,
-            `${SKILL_PATH}/${STANDARD_PATH}`
+            `${SKILL_PATH}/${STANDARD_PATH}`,
+            `:(exclude)${SKILL_PATH}/${PRODUCTS_PATH}`
           ])
         ).trim()
         console.log(`check:ecosystem-map: ${newer} newer commit(s) on ${upstream} touch the cards`)

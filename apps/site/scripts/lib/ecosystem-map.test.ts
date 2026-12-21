@@ -69,6 +69,11 @@ describe('buildEcosystemMap', () => {
     })
     expect(codex.summaryHtml).toContain('<a href="/glossary/model/">model</a>')
     expect(codex.instanceOf.map((c) => c.label)).toEqual(['Model'])
+    // A product card is this repository's own; a term card and the standard are the backpack's, at the pin.
+    expect(codex.url).toBe(
+      'https://github.com/knowledgeislands/apps-agenticecosystems.info/blob/main/apps/site/content/products/product.codex.md'
+    )
+    expect(map.source.standardUrl).toContain(`ki-agent-backpack/blob/${REF}/`)
     expect(map.crosswalk.map((t) => t.slug)).toEqual(['session', 'model'])
     expect(map.crosswalk[0].words).toEqual([
       {

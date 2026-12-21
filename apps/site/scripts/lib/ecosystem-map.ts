@@ -36,6 +36,13 @@ export const STANDARD_PATH = 'references/standard-product-cards.md'
 /** The knowledge map, from the skill folder. */
 export const KNOWLEDGE_PATH = 'knowledge'
 
+/** The product cards' folder inside the knowledge map: the one part of the map this repository holds itself. */
+export const PRODUCTS_PATH = `${KNOWLEDGE_PATH}/products`
+
+/** This repository, where the product cards live, in `apps/site/content/products/`. */
+export const SITE_REPOSITORY = 'knowledgeislands/apps-agenticecosystems.info'
+export const SITE_PRODUCTS_PATH = 'apps/site/content/products'
+
 export const COMMIT = /^[0-9a-f]{40}$/u
 
 /** How a vendor's word stands to the industry's term, by the predicate on the vendor card. */
@@ -197,9 +204,14 @@ export interface EcosystemMap {
   specifications: Specification[]
 }
 
-/** A card's URL on GitHub at the pinned commit, from its path inside the skill folder. */
+/**
+ * A card's URL on GitHub, from its path inside the knowledge map's layout. A product card is this repository's own and
+ * sits on its main branch; any other card or the standard is the backpack's, at the pinned commit.
+ */
 const blobUrl = (ref: string, path: string): string =>
-  `https://github.com/${SOURCE_REPOSITORY}/blob/${ref}/${SKILL_PATH}/${path}`
+  path.startsWith(`${PRODUCTS_PATH}/`)
+    ? `https://github.com/${SITE_REPOSITORY}/blob/main/${SITE_PRODUCTS_PATH}/${path.slice(PRODUCTS_PATH.length + 1)}`
+    : `https://github.com/${SOURCE_REPOSITORY}/blob/${ref}/${SKILL_PATH}/${path}`
 
 /** The slug of a card id: its last segment, `industry.agent-host` → `agent-host`. */
 const slugOf = (id: string): string => id.slice(id.indexOf('.') + 1)
