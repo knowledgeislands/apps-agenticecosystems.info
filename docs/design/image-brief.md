@@ -1,6 +1,6 @@
 # Image brief
 
-A brief for Limner, the designer, for the diagrams that help a reader understand agenticecosystems.info. Kris asked for it on 22 November 2026 (ECOSYSTEMS-SITE, ki.summit change 21): "some images and things like that that supplement the understanding of it all". Seven images are planned, agreed with Limner, each with its purpose, its content and where it goes on the site.
+A brief for Limner, the designer, for the diagrams that help a reader understand agenticecosystems.info. The images supplement the reader's understanding of it all. Seven images are planned, agreed with Limner, each with its purpose, its content and where it goes on the site.
 
 ## Contents
 
@@ -67,7 +67,7 @@ A brief for Limner, the designer, for the diagrams that help a reader understand
 
 ### 3.7 whole-picture: every term in one landscape diagram
 
-- **Why.** Kris, 9 December 2026: the site "looks like a lot of boxes with no common sense", with no one diagram that shows all of it together; the six images above are narrow phone-width stacks, each answering one question.
+- **Why.** Without it the site looks like a lot of boxes with no common sense, with no one diagram that shows all of it together; the six images above are narrow phone-width stacks, each answering one question.
 - **Purpose.** One picture a reader can hold before any page: how the terms relate to each other and which specification joins which two, with the connections drawn rather than listed.
 - **Content.** One connected landscape diagram, not a stack of boxes: a client, a window onto a session; the agent host that owns sessions and runs agent harnesses, drawn apart from the machine and the execution environment it may provide; a harness turning a model into an agent, which may start a subagent, with agent teams as sessions messaging each other and a bot as a named agent its host keeps and wakes; and the five specifications drawn as labelled links on the connections they sit on (ACP, AHP, MCP, A2A, Agent Skills), as 3.6 sets them. Use only the cards' words, no product names and no counts.
 - **Size.** Landscape, 960 units wide, with no text under 16 units, so on a desktop at the page's 60rem it reads at body size. The site stops scaling the narrow images up (28rem); this one sets a wider limit on its figure. For a phone, also draw a portrait fallback at 400 units wide, or say if the landscape one reads at 375 pixels with horizontal scroll.
