@@ -5,13 +5,14 @@ title: Reviewed cards published
 ki-theme: foundations
 ki-priority: low
 ki-size: s
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-assignee: work/ki.apex
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-03T03:25:00Z
-ki-updated-at: 2026-12-03T03:25:00Z
+ki-updated-at: 2026-12-27T16:27:53Z
 ---
 
 # Reviewed cards published
@@ -28,6 +29,10 @@ The cards are drafted in the backpack's `ki-agentic-ecosystems` skill and synced
 
 - In: Kris's review of the cards; the resync at the reviewed commit; removing the "Draft" marking.
 - Out: the cards' wording, labels and crosswalk terms, which the backpack's skill owns; a push that publishes the site, which needs Kris's word.
+
+## Cancelled
+
+Kris has declined this work: the reviewed-cards publication is not taken up, and the site keeps its cards marked as drafts. No outstanding change is left.
 
 ## Discussion
 
